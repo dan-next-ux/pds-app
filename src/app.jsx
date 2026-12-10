@@ -31,10 +31,13 @@ const PAGES = {
 
 const otherPages = navData.flatMap((group) => group.items).filter((item) => item.path !== '/');
 
+// Routes live under Vite's base path ("/" locally, "/pds-app/" on GitHub Pages).
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+
 export default function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={ROUTER_BASENAME}>
         <Routes>
           <Route element={<DashboardLayout />}>
             <Route index element={<OverviewView />} />
