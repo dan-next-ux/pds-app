@@ -88,7 +88,7 @@ function SupplierCard({ index, supplier, expanded, onToggle, onChange, onDelete 
           value={supplier.styleNumber}
           onChange={(event) => set('styleNumber')(event.target.value)}
           placeholder="Enter style number"
-          sx={[fieldSx, { '& .MuiOutlinedInput-root': { height: 38 } }]}
+          sx={fieldSx}
         />
       </FieldRow>
     </CollapsibleCard>

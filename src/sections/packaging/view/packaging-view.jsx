@@ -11,7 +11,7 @@ import { useItemSets } from 'src/store/item-sets';
 import { itemPath } from 'src/layouts/nav-config';
 import { Iconify } from 'src/components/iconify/iconify';
 import { useItemPackaging } from 'src/store/item-packaging';
-import { FIELD_HEIGHT, CollapsibleCard, FieldRow, NumberField, SelectField, fieldSx, labelIdFor, toggleInSet } from 'src/components/item/item-form';
+import { FIELD_HEIGHT, CollapsibleCard, FieldRow, NumberField, SelectField, fieldSx, labelIdFor, toggleInSet, LABEL_WIDTH } from 'src/components/item/item-form';
 import {
   YES_NO_OPTIONS,
   MAIN_POS_OPTIONS,
@@ -35,7 +35,6 @@ import {
   missingBySection,
 } from 'src/components/packaging/packaging-logic';
 
-const LABEL_WIDTH = 240;
 
 // Full-width number cells read better left-aligned, like the other values.
 const leftAlignSx = { '& .MuiInputBase-input': { justifyContent: 'flex-start', textAlign: 'left' } };

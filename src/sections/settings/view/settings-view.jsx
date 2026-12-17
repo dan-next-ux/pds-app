@@ -53,14 +53,14 @@ export function SettingsView() {
               Appearance
             </Typography>
 
-            <FieldRow id={modeId} label="Mode">
+            <FieldRow id={modeId} label="Mode" labelWidth={220}>
               <SelectField id={modeId} value={mode} options={MODE_OPTIONS} onChange={setMode} describedBy={`${modeId}-hint`} />
             </FieldRow>
             <FieldHint id={`${modeId}-hint`}>{MODE_HINTS[mode]}</FieldHint>
 
             <Box sx={{ mt: 2 }} />
 
-            <FieldRow id={paletteId} label="Palette">
+            <FieldRow id={paletteId} label="Palette" labelWidth={220}>
               <SelectField
                 id={paletteId}
                 value={paletteName}

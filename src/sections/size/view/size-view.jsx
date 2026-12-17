@@ -271,7 +271,6 @@ function SizeCurve({ item, onChange }) {
                     value={curves[c.id][size.id]}
                     onCommit={(value) => onChange((prev) => setSizeValue(prev, c.id, sizes, size.id, value))}
                     inputProps={{ 'aria-label': `${size.label}, ${c.label} %` }}
-                    sx={{ '& .MuiInputBase-input': { fontSize: 14 } }}
                   />
                 </Box>
               ))}

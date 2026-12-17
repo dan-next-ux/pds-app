@@ -9,7 +9,9 @@ export const ESTIMATE_PERIODS = [
   { id: 'jun', label: 'Jun' },
 ];
 
+// 'all' isn't a channel of its own: it combines Retail and Online (see getEstimate).
 export const ESTIMATE_CHANNELS = [
+  { id: 'all', label: 'All' },
   { id: 'retail', label: 'Retail' },
   { id: 'online', label: 'Online' },
 ];
@@ -34,4 +36,24 @@ const ONLINE = {
 
 const EMPTY = { returns: 0, periods: ESTIMATE_PERIODS.map(() => [0, 0]) };
 
-export const getEstimate = (itemId, channel) => (channel === 'online' ? ONLINE : RETAIL)[itemId] ?? EMPTY;
+const channelEstimate = (itemId, channel) => (channel === 'online' ? ONLINE : RETAIL)[itemId] ?? EMPTY;
+
+// Total units sold over the season, used to weight the combined returns rate.
+const totalUnits = (estimate) => estimate.periods.reduce((sum, [, phase]) => sum + phase, 0);
+
+// Retail + Online: units add up; the returns rate is the average of the two,
+// weighted by each channel's units, so the bigger channel counts for more.
+const combineEstimates = (a, b) => {
+  const weightA = totalUnits(a);
+  const weightB = totalUnits(b);
+  const weight = weightA + weightB;
+  return {
+    returns: weight ? (a.returns * weightA + b.returns * weightB) / weight : 0,
+    periods: a.periods.map(([weekly, phase], index) => [weekly + b.periods[index][0], phase + b.periods[index][1]]),
+  };
+};
+
+export const getEstimate = (itemId, channel) =>
+  channel === 'all'
+    ? combineEstimates(channelEstimate(itemId, 'retail'), channelEstimate(itemId, 'online'))
+    : channelEstimate(itemId, channel);

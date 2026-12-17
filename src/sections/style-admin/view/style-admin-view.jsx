@@ -23,7 +23,7 @@ import { Iconify } from 'src/components/iconify/iconify';
 import { useItemStyleAdmin } from 'src/store/item-style-admin';
 import { formatPrice } from 'src/components/overview/status';
 import { useCompositionSummary } from 'src/store/item-fabric';
-import { CollapsibleCard, FieldRow, SelectField, fieldSx, toggleInSet } from 'src/components/item/item-form';
+import { CollapsibleCard, FieldRow, SelectField, fieldSx, toggleInSet, LABEL_WIDTH } from 'src/components/item/item-form';
 import {
   WASH_OPTIONS,
   FILTER_OPTIONS,
@@ -34,7 +34,6 @@ import {
 
 import { isMissing, missingFields } from 'src/components/style-admin/style-admin-logic';
 
-const LABEL_WIDTH = 260;
 const FITS = ['Regular Fit', 'Slim Fit', 'Skinny Fit'];
 
 const SECTIONS = ['core', 'associated', 'copy', 'sizes', 'filters', 'measurements', 'publication'];

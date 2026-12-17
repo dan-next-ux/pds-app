@@ -13,6 +13,7 @@ import TableContainer from '@mui/material/TableContainer';
 
 import { STATUS_BAR_WIDTH } from 'src/theme/core/components';
 import { Iconify } from 'src/components/iconify/iconify';
+import { FIELD_HEIGHT } from 'src/components/item/item-form';
 
 import { SoftLabel } from './soft-label';
 import {
@@ -94,13 +95,13 @@ function CostInput({ field, value, onChange, label, required, disabled, onFocus,
       }}
       inputProps={{ inputMode: 'decimal', 'aria-label': label, 'aria-invalid': error || undefined }}
       sx={(theme) => ({
-        width: 76,
-        height: 30,
+        width: 88,
+        height: FIELD_HEIGHT,
         px: 1,
         borderRadius: 0.75,
         bgcolor: 'background.paper',
         border: `1px solid ${alpha(theme.palette.grey[500], 0.24)}`,
-        '& input': { ...monoSx(theme), p: 0, height: 28, textAlign: 'right' },
+        '& input': { ...monoSx(theme), fontSize: 16, p: 0, height: FIELD_HEIGHT - 2, textAlign: 'right' },
         '&.Mui-focused': { borderColor: 'text.primary', boxShadow: `0 0 0 1px ${theme.palette.text.primary}` },
         '&.Mui-error, &.Mui-error.Mui-focused': {
           borderColor: 'text.primary',

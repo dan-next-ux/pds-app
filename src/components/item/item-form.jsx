@@ -11,8 +11,12 @@ import { Iconify } from 'src/components/iconify/iconify';
 
 // Shared building blocks for the item detail screens (Supplier, Attributes, …).
 
-export const FIELD_HEIGHT = 34;
+// Every text field and dropdown is this tall (the theme's default outlined field matches).
+export const FIELD_HEIGHT = 38;
 export const ACTION_SIZE = 32;
+
+// Width of the label column on every item screen, so fields line up from tab to tab.
+export const LABEL_WIDTH = 280;
 
 // Matches the theme's MuiTextField max width. Grid columns that hold a field use it so
 // anything after the field (%, actions) sits beside it rather than across a gap.
@@ -39,10 +43,10 @@ export const fieldSx = (theme) => ({
   '& .MuiSelect-icon': { right: 12, top: `calc(50% - 9px)`, color: 'text.primary' },
 });
 
-// Compact field sizing, first used by the Carton grid and now by every dropdown: 28px tall,
-// 13px semibold values, a 16px chevron 8px in from the right. Also suits dense number / text
+// Compact field sizing, first used by the Carton grid and now by every dropdown: FIELD_HEIGHT tall
+// like every other field, with semibold values (16px, like every field), a 16px chevron 8px in from the right. Also suits dense number / text
 // fields (an end adornment such as NumberField's stepper gets a tighter right edge).
-export const COMPACT_HEIGHT = 28;
+export const COMPACT_HEIGHT = FIELD_HEIGHT;
 const COMPACT_ICON = 16;
 
 export const compactFieldSx = (theme) => ({
@@ -52,7 +56,7 @@ export const compactFieldSx = (theme) => ({
     height: COMPACT_HEIGHT,
     lineHeight: `${COMPACT_HEIGHT}px`,
     px: 1,
-    fontSize: 13,
+    fontSize: 16,
     fontWeight: theme.typography.fontWeightSemiBold,
   },
   '& .MuiInputBase-adornedEnd .MuiInputBase-input': { pr: '4px' },
@@ -72,7 +76,7 @@ function SelectArrow(props) {
 // gives its label this id and SelectField points aria-labelledby at it.
 export const labelIdFor = (id) => `${id}-label`;
 
-export function FieldRow({ id, label, hint, labelWidth = 220, children }) {
+export function FieldRow({ id, label, hint, labelWidth = LABEL_WIDTH, children }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minHeight: FIELD_HEIGHT }}>
       <Box sx={{ width: labelWidth, flexShrink: 0 }}>

@@ -152,7 +152,12 @@ const input = {
           }),
         };
       },
-      input: { padding: '16px 14px' },
+      // Every field is FIELD_HEIGHT (38px) tall: 24px of text + 7px above and below.
+      // Keep in step with FIELD_HEIGHT in src/components/item/item-form.jsx.
+      input: { padding: '7px 14px' },
+      inputSizeSmall: { padding: '7px 14px' },
+      multiline: { padding: '7px 14px' },
+      inputMultiline: { padding: 0 },
       // High contrast gives fields a solid, visible boundary (WCAG 1.4.11).
       notchedOutline: ({ theme }) => ({
         borderColor: theme.palette.contrast.fieldBorder ?? alpha(theme.palette.grey[500], 0.2),
@@ -162,11 +167,20 @@ const input = {
   MuiInputBase: {
     styleOverrides: {
       input: ({ theme }) => ({
-        fontSize: pxToRem(15),
-        lineHeight: 24 / 15,
+        // Every text input and dropdown value is 16px.
+        fontSize: pxToRem(16),
+        lineHeight: 24 / 16,
         height: 24,
         '&::placeholder': { opacity: 1, color: theme.palette.text.secondary },
       }),
+    },
+  },
+  // Floating labels rest centred in the 38px field, then float up onto the outline as usual.
+  MuiInputLabel: {
+    styleOverrides: {
+      outlined: {
+        '&:not(.MuiInputLabel-shrink)': { transform: 'translate(14px, 7px) scale(1)' },
+      },
     },
   },
   MuiInputAdornment: {
