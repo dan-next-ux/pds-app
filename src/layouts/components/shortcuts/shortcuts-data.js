@@ -1,12 +1,15 @@
 // Keyboard shortcuts shown in the shortcuts dialog (Figma: Dialog/Shortcuts).
 // `keys` is a list of alternative combos; each combo is a list of keys.
-// `chromeos` overrides `keys` when the ChromeOS platform is selected.
+// `chromeos` overrides `keys` when the ChromeOS platform is selected; `mac` overrides
+// them on a Mac (where Ctrl + arrows belong to Mission Control).
+
+export const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 export const SHORTCUT_SECTIONS = [
   {
     title: 'Navigation & Layout',
     items: [
-      { label: 'Switch Main Tabs', keys: [['Alt', 'Up Arrow'], ['Alt', 'Down Arrow']] },
+      { label: 'Previous / next item section', note: 'When viewing an item', keys: [['Ctrl', 'Up Arrow'], ['Ctrl', 'Down Arrow']], mac: [['Cmd', 'Up Arrow'], ['Cmd', 'Down Arrow']] },
       { label: 'Toggle Left panel', keys: [['Alt', 'L']] },
       { label: 'Toggle collapse/expand all sections', note: 'Applied only to current tab', keys: [['Alt', 'H']] },
       { label: 'Navigate between form elements', keys: [['Tab'], ['Shift', 'Tab']] },
@@ -22,7 +25,7 @@ export const SHORTCUT_SECTIONS = [
       { label: 'Select/toggle focused item, section or button', keys: [['Enter']] },
       { label: 'Save Current Item', keys: [['Ctrl', 'S']] },
       { label: 'Copy Current Item', keys: [['Alt', 'C']] },
-      { label: 'Open this shortcuts guide', keys: [['Alt', 'K']] },
+      { label: 'Open the command palette', keys: [['Alt', 'K']] },
       { label: 'Close any open modal or reset focus', keys: [['Esc']] },
     ],
   },

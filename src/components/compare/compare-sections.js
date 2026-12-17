@@ -2,9 +2,9 @@ import { ATTRIBUTE_SECTIONS } from 'src/_mock/attributes';
 import { COUNTRIES, SUPPLIER_OPTIONS } from 'src/_mock/suppliers';
 import { COLOUR_OPTIONS, FILTER_OPTIONS } from 'src/_mock/style-admin';
 import { CARTON_TYPE_OPTIONS, COMMONALITY_OPTIONS, HANG_BOX_OPTIONS, YES_NO_OPTIONS } from 'src/_mock/packaging';
-import { setTotal, describeSet } from 'src/sections/sets/set-logic';
-import { LEVELS, fixed, money, comparisonSummaries } from 'src/sections/costing/costing-logic';
-import { setField, setHangBox, setCartonType, setCommonality, setChannelField } from 'src/sections/packaging/packaging-logic';
+import { setTotal, describeSet } from 'src/components/sets/set-logic';
+import { LEVELS, fixed, money, comparisonSummaries } from 'src/components/costing/costing-logic';
+import { setField, setHangBox, setAllCartons, setCommonality, setChannelField, sharedCartonValue } from 'src/components/packaging/packaging-logic';
 
 // What the Compare page shows for each item tab: cards of rows, each row read from and
 // written to the same per-item stores the tabs use, so an edit here is an edit there.
@@ -111,18 +111,19 @@ const packagingCards = () => [
     rows: [
       {
         id: 'cartonType',
+        // Carton details are per option; Compare shows (and sets) the value all options share.
         label: 'Carton Type',
         kind: 'select',
         options: toOptions(CARTON_TYPE_OPTIONS),
-        read: (data) => data.packaging[0].online.cartonType,
-        write: packaging((state, value) => setCartonType(state, 'online', value)),
+        read: (data) => sharedCartonValue(data.packaging[0], 'online', 'cartonType'),
+        write: packaging((state, value) => setAllCartons(state, 'online', 'cartonType', value)),
       },
       {
         id: 'unitsCarton',
         label: 'Units per Carton',
         kind: 'number',
-        read: (data) => data.packaging[0].online.unitsCarton,
-        write: packaging((state, value) => setChannelField(state, 'online', 'unitsCarton', value === '' ? '' : Number(value))),
+        read: (data) => sharedCartonValue(data.packaging[0], 'online', 'unitsCarton'),
+        write: packaging((state, value) => setAllCartons(state, 'online', 'unitsCarton', value === '' ? '' : Number(value))),
       },
     ],
   },

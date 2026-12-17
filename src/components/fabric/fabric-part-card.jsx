@@ -10,9 +10,9 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify/iconify';
-import { SET_PRODUCT_TYPES } from 'src/sections/sets/set-logic';
+import { SET_PRODUCT_TYPES } from 'src/components/sets/set-logic';
 import { MATERIALS, CARE_CODES, CARE_LABELS, COMPONENT_TYPES, INT_FABRIC_TYPES } from 'src/_mock/fabric';
-import { ACTION_SIZE, FIELD_GAP, FIELD_MAX_WIDTH, FIELD_HEIGHT, CollapsibleCard, NumberField, SelectField, fieldSx, labelIdFor } from 'src/sections/item/item-form';
+import { ACTION_SIZE, FIELD_GAP, FIELD_MAX_WIDTH, FIELD_HEIGHT, CollapsibleCard, NumberField, SelectField, fieldSx, labelIdFor } from 'src/components/item/item-form';
 
 import { MAX_CARE_CODES, MAX_COMPONENTS, MIN_CARE_CODES, componentTotal } from './fabric-logic';
 

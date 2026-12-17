@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
-import Card from '@mui/material/Card';
 import Link from '@mui/material/Link';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -11,12 +9,13 @@ import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
 
 import { ITEMS } from 'src/_mock/items';
-import { SPAN, PAGE_GRID_SPACING } from 'src/layouts/page-grid';
+import { itemNavData } from 'src/layouts/nav-config';
+import { PAGE_GRID_SPACING } from 'src/layouts/page-grid';
 import { Iconify } from 'src/components/iconify/iconify';
-import { FIELD_GAP, FIELD_HEIGHT, CollapsibleCard, NumberField, SelectField, fieldSx, toggleInSet } from 'src/sections/item/item-form';
+import { FIELD_GAP, FIELD_HEIGHT, CollapsibleCard, NumberField, SelectField, fieldSx, toggleInSet } from 'src/components/item/item-form';
 
-import { COMPARE_SECTIONS } from '../compare-sections';
-import { useCompareItem } from '../use-compare-item';
+import { COMPARE_SECTIONS } from 'src/components/compare/compare-sections';
+import { useCompareItem } from 'src/components/compare/use-compare-item';
 
 const SLOTS = 2;
 const DEFAULT_SECTION = 'attributes';
@@ -47,10 +46,15 @@ function useCompareParams() {
 
 // ----------------------------------------------------------------------
 
+// Section sidebar in the style of the Minimals mail demo's folder nav: no card, straight on the
+// page's neutral background, an icon and label per row. The current section is darker and
+// bolder rather than filled. Icons match the item view's sidebar.
+const SECTION_ICONS = Object.fromEntries(itemNavData.map((item) => [item.path, item.icon]));
+
 function SectionNav({ current, onSelect }) {
   return (
-    <Card component="nav" aria-label="Compare sections" sx={{ p: 3, borderRadius: 3, position: 'sticky', top: 88 }}>
-      <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+    <Box component="nav" aria-label="Compare sections" sx={{ position: 'sticky', top: 88, bgcolor: 'background.neutral' }}>
+      <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
         {COMPARE_SECTIONS.map((section) => {
           const active = section.id === current;
           return (
@@ -60,26 +64,30 @@ function SectionNav({ current, onSelect }) {
                 onClick={() => onSelect(section.id)}
                 sx={{
                   width: 1,
-                  height: 44,
+                  height: 40,
                   px: 1.5,
+                  gap: 2,
                   borderRadius: 1,
                   justifyContent: 'flex-start',
-                  typography: 'body1',
+                  textAlign: 'left',
+                  typography: 'body2',
                   color: active ? 'text.primary' : 'text.secondary',
-                  fontWeight: active ? 500 : 400,
-                  bgcolor: active ? 'action.selected' : 'transparent',
-                  '&:hover': { bgcolor: active ? 'action.selected' : 'action.hover' },
+                  fontWeight: active ? 600 : 400,
+                  '&:hover': { bgcolor: 'action.hover' },
                 }}
               >
+                <Iconify icon={SECTION_ICONS[section.id] ?? 'lucide:circle'} width={20} sx={{ flexShrink: 0 }} />
                 {section.title}
               </ButtonBase>
             </li>
           );
         })}
       </Box>
-    </Card>
+    </Box>
   );
 }
+
+// ----------------------------------------------------------------------
 
 function Thumbnail({ item }) {
   return (
@@ -290,16 +298,25 @@ export function CompareView() {
         </Typography>
       </Box>
 
-      <Grid container spacing={PAGE_GRID_SPACING}>
-        <Grid size={SPAN.side}>
+      {/* The section nav is only as wide as its longest label ("Packaging & Presentation");
+          the cards take the rest. Below `lg` the nav stacks above the cards, as on other pages. */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', lg: 'row' },
+          alignItems: { lg: 'flex-start' },
+          gap: PAGE_GRID_SPACING,
+        }}
+      >
+        <Box sx={{ flexShrink: 0, width: { lg: 'max-content' }, alignSelf: { lg: 'stretch' } }}>
           <SectionNav current={section.id} onSelect={setSection} />
-        </Grid>
+        </Box>
 
-        <Grid size={SPAN.main} sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box sx={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
           {/* Keyed so each section opens with its first card expanded. */}
           <SectionCards key={section.id} section={section} slots={slots} bundles={bundles} onChangeItem={setSlot} />
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
     </Box>
   );
 }

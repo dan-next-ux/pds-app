@@ -29,7 +29,7 @@ import {
   TableToolbar,
   PaginationActions,
   PaginationSelectIcon,
-} from 'src/sections/overview/items-table';
+} from 'src/components/overview/items-table';
 import {
   STATUS,
   STATUS_ORDER,
@@ -37,7 +37,7 @@ import {
   formatPrice,
   formatPercent,
   indicatorColor,
-} from 'src/sections/overview/status';
+} from 'src/components/overview/status';
 
 // ----------------------------------------------------------------------
 // Filters. Each narrows the list; together they layer (AND across filters, OR within one).

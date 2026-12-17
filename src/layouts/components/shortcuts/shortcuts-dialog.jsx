@@ -5,14 +5,15 @@ import Paper from '@mui/material/Paper';
 import Switch from '@mui/material/Switch';
 import Divider from '@mui/material/Divider';
 import TextField from '@mui/material/TextField';
-import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
 import { alpha, useTheme } from '@mui/material/styles';
 
+import { ITEMS } from 'src/_mock/items';
+import { navData } from 'src/layouts/nav-config';
 import { Iconify } from 'src/components/iconify/iconify';
 
-import { formatCombo, SHORTCUT_SECTIONS } from './shortcuts-data';
+import { IS_MAC, formatCombo, SHORTCUT_SECTIONS } from './shortcuts-data';
 
 // ----------------------------------------------------------------------
 // Motion, tuned to the reference recording: the search pill grows into the
@@ -66,8 +67,12 @@ function KeyLabel({ children }) {
 }
 
 // One option in the list. The highlighted (`active`) row is what Enter runs.
-function ShortcutRow({ id, item, platform, active, onHover, onRun }) {
-  const combos = (platform === 'chromeos' && item.chromeos) || item.keys;
+// Shortcut rows show their key combos on the right; product and page rows show
+// an icon on the left and a short hint (item id, "Page") on the right.
+function PaletteRow({ id, entry, platform, active, onHover, onRun }) {
+  const { item } = entry;
+  const combos =
+    entry.kind === 'shortcut' ? (platform === 'chromeos' && item.chromeos) || (IS_MAC && item.mac) || item.keys : null;
   const ref = useRef(null);
 
   // Keep the highlighted row in view as the arrow keys move through a long list.
@@ -95,29 +100,39 @@ function ShortcutRow({ id, item, platform, active, onHover, onRun }) {
         ...(active && { bgcolor: 'action.selected' }),
       }}
     >
+      {entry.icon && (
+        <Box sx={{ display: 'inline-flex', color: 'text.secondary', flexShrink: 0 }}>
+          <Iconify icon={entry.icon} width={18} />
+        </Box>
+      )}
+
       <Box sx={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'baseline', gap: 1 }}>
         <Typography variant="body2" noWrap>
-          {item.label}
+          {entry.label}
         </Typography>
-        {item.note && (
+        {entry.note && (
           <Typography variant="caption" noWrap sx={{ color: 'text.secondary' }}>
-            {item.note}
+            {entry.note}
           </Typography>
         )}
       </Box>
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
-        {combos.map((combo, index) => (
-          <Box key={formatCombo(combo)} sx={{ display: 'contents' }}>
-            {index > 0 && (
-              <Box component="span" aria-hidden sx={{ fontSize: 16, color: 'text.primary', px: 0.25 }}>
-                /
-              </Box>
-            )}
-            <KeyLabel>{formatCombo(combo)}</KeyLabel>
-          </Box>
-        ))}
-      </Box>
+      {combos ? (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+          {combos.map((combo, index) => (
+            <Box key={formatCombo(combo)} sx={{ display: 'contents' }}>
+              {index > 0 && (
+                <Box component="span" aria-hidden sx={{ fontSize: 16, color: 'text.primary', px: 0.25 }}>
+                  /
+                </Box>
+              )}
+              <KeyLabel>{formatCombo(combo)}</KeyLabel>
+            </Box>
+          ))}
+        </Box>
+      ) : (
+        entry.hint && <KeyLabel>{entry.hint}</KeyLabel>
+      )}
     </Box>
   );
 }
@@ -131,24 +146,64 @@ function SectionDivider() {
   );
 }
 
-function ShortcutsContent({ onClose, onRun, platform, onPlatformChange, inputRef, fieldRef }) {
+// ----------------------------------------------------------------------
+// Palette entries. Every option is { kind, key, label, note?, hint?, icon?, item }.
+// Products and pages only appear once the user types; shortcuts are always listed.
+
+const MAX_PRODUCTS = 8;
+
+const includes = (text, q) => (text || '').toLowerCase().includes(q);
+
+const productEntries = (q) =>
+  ITEMS.filter((item) => includes(item.name, q) || includes(item.id, q) || includes(item.colour, q))
+    .slice(0, MAX_PRODUCTS)
+    .map((item) => ({
+      kind: 'product',
+      key: `product-${item.id}`,
+      label: item.name,
+      note: item.colour,
+      hint: item.id,
+      icon: 'lucide:shirt',
+      item,
+    }));
+
+const pageEntries = (q) =>
+  navData
+    .flatMap((group) => group.items)
+    .filter((page) => includes(page.title, q))
+    .map((page) => ({ kind: 'page', key: `page-${page.path}`, label: page.title, hint: 'Page', icon: page.icon, item: page }));
+
+const shortcutEntries = (items, q) =>
+  items
+    .filter(
+      (item) =>
+        !q ||
+        includes(item.label, q) ||
+        includes(item.note, q) ||
+        item.keys.some((combo) => includes(formatCombo(combo), q))
+    )
+    .map((item) => ({ kind: 'shortcut', key: `shortcut-${item.label}`, label: item.label, note: item.note, item }));
+
+function buildSections(q) {
+  const sections = q
+    ? [
+        { title: 'Products', items: productEntries(q) },
+        { title: 'Pages', items: pageEntries(q) },
+      ]
+    : [];
+  SHORTCUT_SECTIONS.forEach((section) => sections.push({ title: section.title, items: shortcutEntries(section.items, q) }));
+  return sections.filter((section) => section.items.length);
+}
+
+function ShortcutsContent({ onRun, platform, onPlatformChange, inputRef, fieldRef }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const listId = `${useId()}-shortcuts`;
   const optionId = (index) => `${listId}-${index}`;
 
-  const q = query.trim().toLowerCase();
-  const matches = (item) =>
-    !q ||
-    item.label.toLowerCase().includes(q) ||
-    (item.note || '').toLowerCase().includes(q) ||
-    item.keys.some((combo) => formatCombo(combo).toLowerCase().includes(q));
+  const sections = buildSections(query.trim().toLowerCase());
 
-  const sections = SHORTCUT_SECTIONS.map((section) => ({ ...section, items: section.items.filter(matches) })).filter(
-    (section) => section.items.length
-  );
-
-  // Every visible shortcut in order; the highlight is an index into this.
+  // Every visible option in order; the highlight is an index into this.
   const options = sections.flatMap((section) => section.items);
   const active = options.length ? Math.min(activeIndex, options.length - 1) : -1;
 
@@ -178,20 +233,7 @@ function ShortcutsContent({ onClose, onRun, platform, onPlatformChange, inputRef
 
   return (
     <>
-      <Box sx={{ position: 'relative', pl: 3, pr: 1.5, py: 3 }}>
-        <Typography id="shortcuts-dialog-title" variant="h6" component="h2">
-          Keyboard Shortcuts
-        </Typography>
-        <IconButton
-          aria-label="Close"
-          onClick={onClose}
-          sx={{ position: 'absolute', top: 8, right: 8, color: 'text.secondary' }}
-        >
-          <Iconify icon="mingcute:close-line" width={20} />
-        </IconButton>
-      </Box>
-
-      <Box sx={{ px: 3, pb: 2, display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', minHeight: 0 }}>
+      <Box sx={{ px: 3, pt: 3, pb: 2, display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', minHeight: 0 }}>
         <TextField
           ref={fieldRef}
           inputRef={inputRef}
@@ -199,10 +241,10 @@ function ShortcutsContent({ onClose, onRun, platform, onPlatformChange, inputRef
           value={query}
           onChange={(event) => handleQuery(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Start typing the name of a shortcut"
+          placeholder="Search products, pages or shortcuts"
           slotProps={{
             htmlInput: {
-              'aria-label': 'Search shortcuts',
+              'aria-label': 'Search products, pages and shortcuts',
               role: 'combobox',
               'aria-expanded': true,
               'aria-autocomplete': 'list',
@@ -239,7 +281,7 @@ function ShortcutsContent({ onClose, onRun, platform, onPlatformChange, inputRef
             </Box>
           </Box>
 
-          <Box id={listId} role="listbox" aria-label="Shortcuts" sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+          <Box id={listId} role="listbox" aria-label="Results" sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             {sections.map((section) => (
               <Box
                 key={section.title}
@@ -257,17 +299,17 @@ function ShortcutsContent({ onClose, onRun, platform, onPlatformChange, inputRef
                 >
                   {section.title}
                 </Typography>
-                {section.items.map((item) => {
-                  const index = options.indexOf(item);
+                {section.items.map((entry) => {
+                  const index = options.indexOf(entry);
                   return (
-                    <ShortcutRow
-                      key={item.label}
+                    <PaletteRow
+                      key={entry.key}
                       id={optionId(index)}
-                      item={item}
+                      entry={entry}
                       platform={platform}
                       active={index === active}
                       onHover={() => index !== active && setActiveIndex(index)}
-                      onRun={() => onRun(item)}
+                      onRun={() => onRun(entry)}
                     />
                   );
                 })}
@@ -279,7 +321,7 @@ function ShortcutsContent({ onClose, onRun, platform, onPlatformChange, inputRef
             <>
               <SectionDivider />
               <Typography variant="body2" sx={{ color: 'text.secondary', py: 2, textAlign: 'center' }}>
-                No shortcuts match “{query}”
+                Nothing matches “{query}”
               </Typography>
             </>
           )}
@@ -491,7 +533,7 @@ function MorphLayer({ open, anchorRef, onClose, onRun, onExited, platform, onPla
           ref={paperRef}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="shortcuts-dialog-title"
+          aria-label="Command palette"
           data-settled="false"
           sx={{
             pointerEvents: open ? 'auto' : 'none',
@@ -511,7 +553,6 @@ function MorphLayer({ open, anchorRef, onClose, onRun, onExited, platform, onPla
         >
           <Box ref={contentRef} sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
             <ShortcutsContent
-              onClose={onClose}
               onRun={onRun}
               platform={platform}
               onPlatformChange={onPlatformChange}

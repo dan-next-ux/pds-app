@@ -16,14 +16,14 @@ import TablePagination from '@mui/material/TablePagination';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { useGroupScope } from 'src/store/groups';
-import { GroupScopeChip } from 'src/sections/group/group-scope-chip';
+import { GroupScopeChip } from 'src/components/group/group-scope-chip';
 import { ITEMS } from 'src/_mock/items';
 import { SIZE_PLANS, SIZE_RANGES, SIZE_ITEM_DATA } from 'src/_mock/size';
 import { SPAN, PAGE_GRID_SPACING } from 'src/layouts/page-grid';
 import { Iconify } from 'src/components/iconify/iconify';
-import { SoftLabel } from 'src/sections/costing/soft-label';
+import { SoftLabel } from 'src/components/costing/soft-label';
 import { useColumnVisibility } from 'src/components/table/use-column-visibility';
-import { NumberField, SelectField, labelIdFor } from 'src/sections/item/item-form';
+import { NumberField, SelectField, labelIdFor } from 'src/components/item/item-form';
 import {
   ROW_HEIGHT,
   headCellSx,
@@ -33,7 +33,7 @@ import {
   PaginationActions,
   ITEM_DETAIL_COLUMNS,
   PaginationSelectIcon,
-} from 'src/sections/overview/items-table';
+} from 'src/components/overview/items-table';
 
 import {
   setPlan,
@@ -45,7 +45,7 @@ import {
   rangeSizes,
   AD_HOC_PLAN,
   setSizeValue,
-} from '../size-logic';
+} from 'src/components/size/size-logic';
 
 const CHECKBOX_WIDTH = 50;
 const RANK_WIDTH = 50;

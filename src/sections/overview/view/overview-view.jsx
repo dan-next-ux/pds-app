@@ -9,12 +9,12 @@ import { itemPath } from 'src/layouts/nav-config';
 import { SPAN, PAGE_GRID_SPACING } from 'src/layouts/page-grid';
 import { useCollection } from 'src/layouts/collection-context';
 import { useGroupScope } from 'src/store/groups';
-import { GroupScopeChip } from 'src/sections/group/group-scope-chip';
+import { GroupScopeChip } from 'src/components/group/group-scope-chip';
 
-import { ItemsTable } from '../items-table';
-import { NextActionWidget } from '../next-action-widget';
-import { AverageMarginWidget } from '../average-margin-widget';
-import { OverviewStatusWidget } from '../overview-status-widget';
+import { ItemsTable } from 'src/components/overview/items-table';
+import { NextActionWidget } from 'src/components/overview/next-action-widget';
+import { AverageMarginWidget } from 'src/components/overview/average-margin-widget';
+import { OverviewStatusWidget } from 'src/components/overview/overview-status-widget';
 
 export function OverviewView() {
   const navigate = useNavigate();

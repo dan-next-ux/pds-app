@@ -8,7 +8,7 @@ import { useParams } from 'react-router';
 
 import { useItemSets } from 'src/store/item-sets';
 import { Iconify } from 'src/components/iconify/iconify';
-import { ACTION_SIZE, FIELD_HEIGHT, FIELD_MAX_WIDTH, CollapsibleCard, FieldRow, NumberField, SelectField, labelIdFor, toggleInSet } from 'src/sections/item/item-form';
+import { ACTION_SIZE, FIELD_HEIGHT, FIELD_MAX_WIDTH, CollapsibleCard, FieldRow, NumberField, SelectField, labelIdFor, toggleInSet } from 'src/components/item/item-form';
 
 import {
   setTotal,
@@ -19,7 +19,7 @@ import {
   setPartType,
   SET_PRODUCT_TYPES,
   setPartUniqueComps,
-} from '../set-logic';
+} from 'src/components/sets/set-logic';
 
 const LABEL_WIDTH = 220;
 const NUMBER_WIDTH = 120;

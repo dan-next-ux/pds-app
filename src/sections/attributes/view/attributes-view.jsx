@@ -5,7 +5,7 @@ import { useParams } from 'react-router';
 
 import { ATTRIBUTE_SECTIONS } from 'src/_mock/attributes';
 import { countMissingRequired, useItemAttributes } from 'src/store/item-attributes';
-import { CollapsibleCard, FieldRow, SelectField, toggleInSet } from 'src/sections/item/item-form';
+import { CollapsibleCard, FieldRow, SelectField, toggleInSet } from 'src/components/item/item-form';
 
 const LABEL_WIDTH = 280;
 

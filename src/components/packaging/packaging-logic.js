@@ -1,4 +1,4 @@
-import { COMMONALITY, CARTON_PRESETS, WAREHOUSE_PACK_PRESETS } from 'src/_mock/packaging';
+import { COMMONALITY, CARTON_TYPES, WAREHOUSE_PACK_PRESETS } from 'src/_mock/packaging';
 
 // Packaging & Presentation rules, ported from the PDS prototype (js/plp-app.js:
 // updatePackCommon, syncRetailPackaging, clearRetailPackaging, toggleRetailPackagingUI,
@@ -6,8 +6,6 @@ import { COMMONALITY, CARTON_PRESETS, WAREHOUSE_PACK_PRESETS } from 'src/_mock/p
 // applyCartonSectionEstimateLock). State shape: see emptyPackaging() in src/_mock/packaging.js.
 
 export const CHANNELS = ['online', 'retail'];
-
-const NSTANDARD = 'NStandard';
 
 // Which sections show a Retail column. Uncommon Labelling splits only the labelling
 // codes; Uncommon Packaging also splits carton and packed-item details.
@@ -54,8 +52,11 @@ export function setHangBox(state, hangBox) {
   return {
     ...state,
     hangBox,
-    online: { ...state.online, unitsCarton: 1 },
-    retail: { ...state.retail, unitsCarton: 1 },
+    cartons: state.cartons.map((option) => ({
+      ...option,
+      online: { ...option.online, unitsCarton: 1 },
+      retail: { ...option.retail, unitsCarton: 1 },
+    })),
   };
 }
 
@@ -74,36 +75,71 @@ export function setWarehouseCode(state, wh) {
   };
 }
 
-// Preset cartons fill their known size; NStandard clears it for manual entry.
-// Leaving NStandard clears that channel's carton reason.
-export function setCartonType(state, channel, cartonType) {
-  const preset = CARTON_PRESETS[cartonType];
-  const next = { ...state[channel], cartonType };
+// Carton details are per option (state.cartons[i]), per channel.
 
-  if (cartonType !== NSTANDARD) next.cartonReason = '';
-  if (preset) Object.assign(next, { cartonH: preset.h, cartonW: preset.w, cartonD: preset.d, cartonWt: preset.wt });
-  else if (cartonType === NSTANDARD) Object.assign(next, { cartonH: '', cartonW: '', cartonD: '', cartonWt: '' });
+export const cartonType = (value) => CARTON_TYPES.find((type) => type.value === value);
 
-  return { ...state, [channel]: next };
+export const isNonStandardCarton = (carton) => !!cartonType(carton.cartonType)?.nonStandard;
+
+export const needsCartonReason = (carton) => !!cartonType(carton.cartonType)?.reasonRequired;
+
+// Choosing a type fills its size and clears the reason. A non-standard type's size is only a
+// starting point for keying in, so its zeros start empty rather than looking filled in.
+function withCartonType(carton, value) {
+  const type = cartonType(value);
+  const size = (n) => (!type || (type.nonStandard && !n) ? '' : n);
+  return {
+    ...carton,
+    cartonType: value,
+    cartonReason: '',
+    cartonH: size(type?.h),
+    cartonW: size(type?.w),
+    cartonD: size(type?.d),
+    cartonWt: size(type?.wt),
+  };
 }
 
-export const isCustomCarton = (channelState) => channelState.cartonType === NSTANDARD;
-
-export const cartonPreset = (cartonType) => CARTON_PRESETS[cartonType];
-
-// Carton reason and dimension rows only appear when a visible channel uses a custom carton;
-// each channel's cells are editable only for its own custom carton.
-export function cartonRows(state) {
-  const { packaging } = retailColumns(state.commonality);
-  const online = isCustomCarton(state.online);
-  const retail = packaging && isCustomCarton(state.retail);
-  return { show: online || retail, editable: { online, retail } };
+// The collapsed row's label: the type with its size folded in, e.g.
+// "BDCM1 - 40cm x 30cm x 60cm 695kg". Just the type until the size is complete.
+export function foldedCartonLabel(carton) {
+  const { cartonType: value, cartonH, cartonW, cartonD, cartonWt } = carton;
+  if (!value || [cartonH, cartonW, cartonD, cartonWt].some((n) => n === '' || n == null)) return value;
+  return `${value} - ${cartonH}cm x ${cartonW}cm x ${cartonD}cm ${cartonWt}kg`;
 }
+
+const withCartonField = (key, value) => (carton) =>
+  key === 'cartonType' ? withCartonType(carton, value) : { ...carton, [key]: value };
+
+// Sets one carton field for the given options (one id, or several for a bulk fill).
+export function setCartonField(state, optionIds, channel, key, value) {
+  const ids = new Set([optionIds].flat());
+  const apply = withCartonField(key, value);
+  return {
+    ...state,
+    cartons: state.cartons.map((option) => (ids.has(option.id) ? { ...option, [channel]: apply(option[channel]) } : option)),
+  };
+}
+
+// The value every option shares for a carton field, or '' when they differ (Compare's single row).
+export function sharedCartonValue(state, channel, key) {
+  const values = new Set(state.cartons.map((option) => option[channel][key]));
+  return values.size === 1 ? [...values][0] : '';
+}
+
+export const setAllCartons = (state, channel, key, value) =>
+  setCartonField(
+    state,
+    state.cartons.map((option) => option.id),
+    channel,
+    key,
+    value
+  );
 
 // ----------------------------------------------------------------------
 // Missing-data tracking. The prototype treats this tab as optional for item
 // completeness but still flags these fields; retail ones count only when that
-// column is shown, carton sizes only for a custom carton, locked sections not at all.
+// column is shown, carton sizes only for a non-standard carton (per option, both channels),
+// locked sections not at all.
 
 const filled = (value) => value !== '' && value != null;
 
@@ -119,11 +155,14 @@ export function missingBySection(state, flags) {
     carton: locked
       ? 0
       : count(
-          channels(packaging).flatMap((c) => [
-            state[c].cartonType,
-            state[c].unitsCarton,
-            ...(isCustomCarton(state[c]) ? ['cartonH', 'cartonW', 'cartonD', 'cartonWt'].map((k) => state[c][k]) : []),
-          ])
+          state.cartons.flatMap((option) =>
+            CHANNELS.flatMap((c) => [
+              option[c].cartonType,
+              option[c].unitsCarton,
+              ...(isNonStandardCarton(option[c]) ? ['cartonH', 'cartonW', 'cartonD', 'cartonWt'].map((k) => option[c][k]) : []),
+              ...(needsCartonReason(option[c]) ? [option[c].cartonReason] : []),
+            ])
+          )
         ),
     packed: count([
       ...channels(packaging).map((c) => state[c].hanger),

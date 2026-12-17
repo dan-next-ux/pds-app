@@ -39,12 +39,33 @@ export const fieldSx = (theme) => ({
   '& .MuiSelect-icon': { right: 12, top: `calc(50% - 9px)`, color: 'text.primary' },
 });
 
+// Compact field sizing, first used by the Carton grid and now by every dropdown: 28px tall,
+// 13px semibold values, a 16px chevron 8px in from the right. Also suits dense number / text
+// fields (an end adornment such as NumberField's stepper gets a tighter right edge).
+export const COMPACT_HEIGHT = 28;
+const COMPACT_ICON = 16;
+
+export const compactFieldSx = (theme) => ({
+  '& .MuiOutlinedInput-root': { height: COMPACT_HEIGHT },
+  '& .MuiInputBase-adornedEnd': { pr: '4px' },
+  '& .MuiInputBase-input': {
+    height: COMPACT_HEIGHT,
+    lineHeight: `${COMPACT_HEIGHT}px`,
+    px: 1,
+    fontSize: 13,
+    fontWeight: theme.typography.fontWeightSemiBold,
+  },
+  '& .MuiInputBase-adornedEnd .MuiInputBase-input': { pr: '4px' },
+  '& .MuiSelect-select': { pl: 1.5, pr: '30px !important' },
+  '& .MuiSelect-icon': { right: 8, top: `calc(50% - ${COMPACT_ICON / 2}px)`, width: COMPACT_ICON, height: COMPACT_ICON },
+});
+
 // Blue values mean "AI populated" (inferred from other data on the page), so only
 // fields flagged `aiPopulated` get them.
 const aiPopulatedSx = { '& .MuiInputBase-input': { color: 'info.darker' } };
 
 function SelectArrow(props) {
-  return <Iconify icon="lucide:chevron-down" width={18} {...props} />;
+  return <Iconify icon="lucide:chevron-down" width={COMPACT_ICON} {...props} />;
 }
 
 // MUI's select is a div[role=combobox], which <label htmlFor> can't name, so FieldRow
@@ -72,6 +93,7 @@ export function FieldRow({ id, label, hint, labelWidth = 220, children }) {
 // `options` are { value, label, disabled? }. With `clearable`, a "-- Select --" entry resets the value.
 // Inside a FieldRow the row's label names it; elsewhere pass `ariaLabel`. `describedBy` links hint text.
 // `error` / `warning` show the theme's status bar on the field's left edge.
+// `displayLabel(value)` changes what the closed field shows, leaving the menu's labels as they are.
 export function SelectField({
   id,
   value,
@@ -85,6 +107,7 @@ export function SelectField({
   aiPopulated,
   ariaLabel,
   describedBy,
+  displayLabel,
   sx,
 }) {
   return (
@@ -97,7 +120,7 @@ export function SelectField({
       color={warning ? 'warning' : undefined}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
-      sx={[fieldSx, aiPopulated && aiPopulatedSx, ...(Array.isArray(sx) ? sx : [sx])]}
+      sx={[fieldSx, compactFieldSx, aiPopulated && aiPopulatedSx, ...(Array.isArray(sx) ? sx : [sx])]}
       slotProps={{
         select: {
           IconComponent: SelectArrow,
@@ -111,7 +134,7 @@ export function SelectField({
             selected ? (
               // The select is a flex box, so ellipsis needs its own block.
               <Box component="span" sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {options.find((option) => option.value === selected)?.label ?? selected}
+                {displayLabel?.(selected) ?? options.find((option) => option.value === selected)?.label ?? selected}
               </Box>
             ) : (
               <Box component="span" sx={{ color: 'text.secondary', fontWeight: 400 }}>
@@ -145,7 +168,9 @@ const cleanNumber = (raw, decimal) => {
 };
 
 // Text field for whole numbers (or `decimal`s). Commits on blur or Enter. Up / Down arrow keys
-// change the value by 1 (never below `min`, nor above `max` when given) and save straight away.
+// change the value by 1 (never below `min`, nor above `max` when given) and save straight away,
+// unless `readOnly`. `stepper` adds an up/down icon at the end that does the same with the mouse:
+// its top half adds one, its bottom half takes one off.
 export function NumberField({
   id,
   value,
@@ -154,12 +179,14 @@ export function NumberField({
   align = 'center',
   decimal,
   disabled,
+  readOnly,
   error,
   warning,
   inputProps,
   aiPopulated,
   min = 0,
   max,
+  stepper,
   sx,
 }) {
   const text = value === '' || value == null ? '' : String(value);
@@ -190,6 +217,7 @@ export function NumberField({
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter') event.target.blur();
+    if (readOnly) return;
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault(); // Don't move the caret to the start / end.
       step(event.key === 'ArrowUp' ? 1 : -1);
@@ -212,7 +240,42 @@ export function NumberField({
         aiPopulated && aiPopulatedSx,
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
-      slotProps={{ htmlInput: { inputMode: decimal ? 'decimal' : 'numeric', ...inputProps } }}
+      slotProps={{
+        htmlInput: { inputMode: decimal ? 'decimal' : 'numeric', readOnly, ...inputProps },
+        ...(stepper &&
+          !readOnly &&
+          !disabled && {
+            input: {
+              endAdornment: (
+                <Box
+                  component="button"
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden
+                  title="Top half adds one, bottom half takes one off"
+                  // Keep focus (and any typed draft) in the input.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={(event) => {
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    step(event.clientY - rect.top < rect.height / 2 ? 1 : -1);
+                  }}
+                  sx={{
+                    p: 0,
+                    border: 0,
+                    bgcolor: 'transparent',
+                    display: 'flex',
+                    flexShrink: 0,
+                    cursor: 'pointer',
+                    color: 'text.secondary',
+                    '&:hover': { color: 'text.primary' },
+                  }}
+                >
+                  <Iconify icon="lucide:chevrons-up-down" width={16} />
+                </Box>
+              ),
+            },
+          }),
+      }}
     />
   );
 }

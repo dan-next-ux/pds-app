@@ -17,7 +17,7 @@ import { ITEMS } from 'src/_mock/items';
 import { VIEWERS } from 'src/_mock/viewers';
 import { Logo } from 'src/components/logo/logo';
 import { Iconify } from 'src/components/iconify/iconify';
-import { formatPrice } from 'src/sections/overview/status';
+import { formatPrice } from 'src/components/overview/status';
 import { useGroups } from 'src/store/groups';
 import { useMissingCounts } from 'src/store/use-missing-counts';
 
@@ -32,6 +32,8 @@ import {
 import { darkFocusSurface } from 'src/theme/core/components';
 
 import { useCollection } from '../collection-context';
+import { useShortcuts } from '../components/shortcuts/shortcuts-provider';
+import { useItemSectionKeys } from './use-item-section-keys';
 
 export const NAV_WIDTH = 280;
 
@@ -551,8 +553,13 @@ export function NavVertical({ data }) {
   const [collection, setCollection] = useCollection();
   const { groups, activeGroup, setActiveGroup } = useGroups();
 
+  const itemMatch = matchPath('/items/:itemId/:section', pathname);
   const itemId = matchPath('/items/:itemId/*', pathname)?.params.itemId;
   const inItem = Boolean(itemId);
+
+  // Ctrl + Up / Down (Cmd on a Mac) steps through the item's sections (not while the command palette is open).
+  const { active: paletteOpen } = useShortcuts();
+  useItemSectionKeys({ itemId, section: itemMatch?.params.section, disabled: paletteOpen });
 
   // Keep the last item rendered while the item panel slides out on "back",
   // and remember where the user came from so "back" returns there.

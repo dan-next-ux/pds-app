@@ -15,7 +15,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { useNavigate } from 'react-router';
 
 import { useGroupScope } from 'src/store/groups';
-import { GroupScopeChip } from 'src/sections/group/group-scope-chip';
+import { GroupScopeChip } from 'src/components/group/group-scope-chip';
 import { ITEMS } from 'src/_mock/items';
 import { itemPath } from 'src/layouts/nav-config';
 import { ESTIMATE_CHANNELS, ESTIMATE_PERIODS, getEstimate } from 'src/_mock/estimate';
@@ -31,7 +31,7 @@ import {
   ITEM_DETAIL_COLUMNS,
   PaginationActions,
   PaginationSelectIcon,
-} from 'src/sections/overview/items-table';
+} from 'src/components/overview/items-table';
 
 const CHECKBOX_WIDTH = 50;
 const RANK_WIDTH = 50;

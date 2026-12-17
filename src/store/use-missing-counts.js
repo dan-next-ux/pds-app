@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 
 import { getPackagingFlags } from 'src/_mock/packaging';
-import { useCosting } from 'src/sections/costing/use-costing';
-import { missingFields as missingCosting } from 'src/sections/costing/costing-logic';
-import { missingBySection } from 'src/sections/packaging/packaging-logic';
-import { componentTotal, resolveParts } from 'src/sections/fabric/fabric-logic';
-import { missingFields as missingStyleAdmin } from 'src/sections/style-admin/style-admin-logic';
+import { useCosting } from 'src/components/costing/use-costing';
+import { missingFields as missingCosting } from 'src/components/costing/costing-logic';
+import { missingBySection } from 'src/components/packaging/packaging-logic';
+import { componentTotal, resolveParts } from 'src/components/fabric/fabric-logic';
+import { missingFields as missingStyleAdmin } from 'src/components/style-admin/style-admin-logic';
 
 import { useItemSets } from './item-sets';
 import { useItemFabric } from './item-fabric';

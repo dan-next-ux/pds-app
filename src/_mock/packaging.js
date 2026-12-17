@@ -53,16 +53,39 @@ const POS_CONV = [
 // The prototype's retail list carries one extra entry.
 export const POS_CONV_OPTIONS = { online: POS_CONV, retail: [...POS_CONV, 'Womens POS Ticket With Price (A30N)'] };
 
-export const CARTON_TYPE_OPTIONS = ['BDCM1', 'BDCM2', 'BDCM3', 'NStandard'];
+// Carton types from the Carton Section prototype (github.com/dan-next-ux/PDS-Carton-Section),
+// in its sortKey order. Size is height / width / depth in cm and weight in kg. A standard type's
+// size is fixed; a non-standard one is keyed in per option (the type's size is only the
+// starting value), and `reasonRequired` also asks why it's needed.
+export const CARTON_TYPES = [
+  { value: 'BDCM1', h: 40, w: 30, d: 60, wt: 695 },
+  { value: 'Hang BDCM1', h: 40, w: 30, d: 60, wt: 695 },
+  { value: 'BDCM2', h: 40, w: 30, d: 40, wt: 463 },
+  { value: 'BDCM3', h: 20, w: 30, d: 60, wt: 595 },
+  { value: 'BDCM4', h: 20, w: 30, d: 40, wt: 385 },
+  { value: 'BDCM 6', h: 30, w: 30, d: 60, wt: 699 },
+  { value: 'NSTANDARD', h: 0, w: 0, d: 0, wt: 0, nonStandard: true, reasonRequired: true },
+  { value: 'Hanging', h: 0, w: 0, d: 0, wt: 0 },
+  { value: 'Refurb Bxd', h: 0, w: 0, d: 0, wt: 0, nonStandard: true },
+  { value: 'BDCM-NStd', h: 0, w: 0, d: 0, wt: 0, nonStandard: true },
+  { value: 'Direct Des', h: 10, w: 10, d: 10, wt: 10, nonStandard: true },
+];
+
+export const CARTON_TYPE_OPTIONS = CARTON_TYPES.map((type) => type.value);
+
+// Why a non-standard carton is needed. Stored by value, shown by label.
+export const CARTON_REASONS = [
+  { value: 1, label: 'Size of Product requires non-standard carton' },
+  { value: 2, label: 'Supplier only uses 1 size of carton' },
+  { value: 3, label: 'Transport requires particular type/size of carton' },
+  { value: 4, label: 'Carton size does not fit picking quantity' },
+  { value: 5, label: 'Contents are breakable/fragile' },
+  { value: 6, label: 'Product too heavy for standard carton' },
+  { value: 7, label: 'This item is planned refurb.' },
+  { value: 8, label: 'Planned Retail Only Line' },
+];
 
 export const YES_NO_OPTIONS = ['Y', 'N'];
-
-// Known carton sizes (cm / g). NStandard is a custom carton: dimensions are entered by hand.
-export const CARTON_PRESETS = {
-  BDCM1: { h: 40, w: 30, d: 60, wt: 695 },
-  BDCM2: { h: 40, w: 30, d: 40, wt: 463 },
-  BDCM3: { h: 20, w: 30, d: 60, wt: 595 },
-};
 
 // Choosing a warehouse packaging code fills the online packed-item size (mm).
 export const WAREHOUSE_PACK_PRESETS = {
@@ -84,13 +107,6 @@ const emptyChannel = () => ({
   mainPos: '',
   pos: '',
   comments: '',
-  cartonType: '',
-  cartonReason: '',
-  cartonH: '',
-  cartonW: '',
-  cartonD: '',
-  cartonWt: '',
-  unitsCarton: '',
   hanger: '',
   packH: '',
   packW: '',
@@ -98,12 +114,35 @@ const emptyChannel = () => ({
   packWt: '',
 });
 
+// The item's options (colour/size variants). Every item gets the same three until option
+// data comes from the API.
+export const PACK_OPTIONS = [
+  { id: '01', label: '01 - S' },
+  { id: '02', label: '02 - M' },
+  { id: '03', label: '03 - L' },
+];
+
+// Carton details are set per option, for each channel.
+export const emptyCarton = () => ({
+  cartonType: '',
+  cartonReason: '',
+  cartonH: '',
+  cartonW: '',
+  cartonD: '',
+  cartonWt: '',
+  unitsCarton: '',
+});
+
+const optionCartons = (carton = emptyCarton) =>
+  PACK_OPTIONS.map((option) => ({ ...option, online: carton(), retail: carton() }));
+
 export const emptyPackaging = () => ({
   commonality: '',
   hangBox: '',
   pickQty: '',
   online: emptyChannel(),
   retail: emptyChannel(),
+  cartons: optionCartons(),
   conveyable: '',
   breakable: '',
   slashRisk: '',
@@ -121,9 +160,6 @@ const SAMPLE = {
     wh: 'Regular S9 bag (S9)',
     mainPos: 'Womens POS Ticket No Price (A29N)',
     pos: 'WOMENSWEAR CLOTHING (WWCL)',
-    cartonType: 'BDCM1',
-    ...{ cartonH: 40, cartonW: 30, cartonD: 60, cartonWt: 695 },
-    unitsCarton: 25,
     hanger: 'N',
     ...{ packH: 56, packW: 29, packD: 3, packWt: 402 },
   },
@@ -133,6 +169,7 @@ const SAMPLE = {
     wh: 'Regular S9 bag (S9)',
     hanger: 'N',
   },
+  cartons: optionCartons(() => ({ ...emptyCarton(), cartonType: 'BDCM1', cartonH: 40, cartonW: 30, cartonD: 60, cartonWt: 695, unitsCarton: 30 })),
   conveyable: 'Y',
   breakable: 'N',
   slashRisk: 'N',

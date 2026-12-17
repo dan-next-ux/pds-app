@@ -21,9 +21,9 @@ import { ITEMS } from 'src/_mock/items';
 import { itemPath } from 'src/layouts/nav-config';
 import { Iconify } from 'src/components/iconify/iconify';
 import { useItemStyleAdmin } from 'src/store/item-style-admin';
-import { formatPrice } from 'src/sections/overview/status';
+import { formatPrice } from 'src/components/overview/status';
 import { useCompositionSummary } from 'src/store/item-fabric';
-import { CollapsibleCard, FieldRow, SelectField, fieldSx, toggleInSet } from 'src/sections/item/item-form';
+import { CollapsibleCard, FieldRow, SelectField, fieldSx, toggleInSet } from 'src/components/item/item-form';
 import {
   WASH_OPTIONS,
   FILTER_OPTIONS,
@@ -32,7 +32,7 @@ import {
   PRODUCT_INFORMATION_OPTIONS,
 } from 'src/_mock/style-admin';
 
-import { isMissing, missingFields } from '../style-admin-logic';
+import { isMissing, missingFields } from 'src/components/style-admin/style-admin-logic';
 
 const LABEL_WIDTH = 260;
 const FITS = ['Regular Fit', 'Slim Fit', 'Skinny Fit'];

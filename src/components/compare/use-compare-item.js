@@ -4,7 +4,7 @@ import { useItemPackaging } from 'src/store/item-packaging';
 import { useItemAttributes } from 'src/store/item-attributes';
 import { useItemStyleAdmin } from 'src/store/item-style-admin';
 import { useCompositionSummary } from 'src/store/item-fabric';
-import { useCosting } from 'src/sections/costing/use-costing';
+import { useCosting } from 'src/components/costing/use-costing';
 
 // One item's tab data for the Compare page: [value, update] pairs from the shared
 // stores (costing and composition are read-only here). Hooks always run, so an empty

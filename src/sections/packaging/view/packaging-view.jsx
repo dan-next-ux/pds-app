@@ -11,7 +11,7 @@ import { useItemSets } from 'src/store/item-sets';
 import { itemPath } from 'src/layouts/nav-config';
 import { Iconify } from 'src/components/iconify/iconify';
 import { useItemPackaging } from 'src/store/item-packaging';
-import { FIELD_HEIGHT, CollapsibleCard, FieldRow, NumberField, SelectField, fieldSx, labelIdFor, toggleInSet } from 'src/sections/item/item-form';
+import { FIELD_HEIGHT, CollapsibleCard, FieldRow, NumberField, SelectField, fieldSx, labelIdFor, toggleInSet } from 'src/components/item/item-form';
 import {
   YES_NO_OPTIONS,
   MAIN_POS_OPTIONS,
@@ -20,23 +20,20 @@ import {
   getPackagingFlags,
   LABEL_CODE_OPTIONS,
   COMMONALITY_OPTIONS,
-  CARTON_TYPE_OPTIONS,
   WAREHOUSE_CODE_OPTIONS,
 } from 'src/_mock/packaging';
 
+import { CartonTable } from 'src/components/packaging/carton-table';
 import {
   setField,
-  cartonRows,
   setHangBox,
-  cartonPreset,
   onlineHeading,
-  setCartonType,
   retailColumns,
   setCommonality,
   setChannelField,
   setWarehouseCode,
   missingBySection,
-} from '../packaging-logic';
+} from 'src/components/packaging/packaging-logic';
 
 const LABEL_WIDTH = 240;
 
@@ -103,6 +100,7 @@ function LockIcon({ message }) {
       <Box
         component="span"
         tabIndex={0}
+        role="img"
         aria-label={message}
         sx={{ ml: 1, display: 'inline-flex', verticalAlign: 'middle', color: 'text.secondary' }}
       >
@@ -262,7 +260,6 @@ function PackagingForm({ itemId }) {
 
   const toggle = (key) => () => setExpanded((prev) => toggleInSet(prev, key));
   const split = retailColumns(state.commonality);
-  const carton = cartonRows(state);
   const missing = missingBySection(state, flags);
   const locked = !flags.hasEstimate;
   const hanging = state.hangBox === 'Hanging';
@@ -400,84 +397,7 @@ function PackagingForm({ itemId }) {
           {card(
             'carton',
             'Carton',
-            <>
-              <ChannelHeadings split={split.packaging} />
-              <ChannelRow
-                required
-                split={split.packaging}
-                label="Carton Type"
-                render={(channel, id, ariaLabel) => {
-                  const preset = cartonPreset(state[channel].cartonType);
-                  if (locked) return <ReadOnlyValue id={id} value={state[channel].cartonType} ariaLabel={ariaLabel} />;
-                  return (
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      {channelSelect('cartonType', CARTON_TYPE_OPTIONS, setCartonType)(channel, id)}
-                      {preset && (
-                        <Tooltip
-                          arrow
-                          title={`Carton dimensions — Height ${preset.h} cm, Width ${preset.w} cm, Depth ${preset.d} cm, Weight ${preset.wt} g`}
-                        >
-                          <Box
-                            component="span"
-                            tabIndex={0}
-                            aria-label={`${state[channel].cartonType} dimensions: height ${preset.h} cm, width ${preset.w} cm, depth ${preset.d} cm, weight ${preset.wt} g`}
-                            sx={{ display: 'inline-flex', color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
-                          >
-                            <Iconify icon="lucide:info" width={18} />
-                          </Box>
-                        </Tooltip>
-                      )}
-                    </Box>
-                  );
-                }}
-              />
-
-              {carton.show && (
-                <>
-                  <ChannelRow
-                    split={split.packaging}
-                    label="Carton Reason"
-                    render={(channel, id, ariaLabel) => (
-                      <TextValueField
-                        id={id}
-                        ariaLabel={ariaLabel}
-                        readOnly={locked || !carton.editable[channel]}
-                        value={state[channel].cartonReason}
-                        onChange={(value) => update((prev) => setChannelField(prev, channel, 'cartonReason', value))}
-                      />
-                    )}
-                  />
-                  {[
-                    ['cartonH', 'Carton Height (cm)'],
-                    ['cartonW', 'Carton Width (cm)'],
-                    ['cartonD', 'Carton Depth (cm)'],
-                    ['cartonWt', 'Carton Weight (g)'],
-                  ].map(([key, label]) => (
-                    <ChannelRow
-                      key={key}
-                      required
-                      split={split.packaging}
-                      label={label}
-                      render={channelNumber(key, { readOnly: (channel) => locked || !carton.editable[channel] })}
-                    />
-                  ))}
-                </>
-              )}
-
-              <ChannelRow
-                required
-                split={split.packaging}
-                label="Units per Carton"
-                hint={
-                  hanging && (
-                    <Typography variant="caption" color="text.secondary">
-                      Hanging items ship one per carton.
-                    </Typography>
-                  )
-                }
-                render={channelNumber('unitsCarton', { readOnly: () => locked || hanging })}
-              />
-            </>,
+            <CartonTable state={state} update={update} locked={locked} hanging={hanging} />,
             locked && LOCK_MESSAGE('Carton')
           )}
 

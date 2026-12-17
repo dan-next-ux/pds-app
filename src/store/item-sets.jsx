@@ -1,4 +1,4 @@
-import { initialSetState } from 'src/sections/sets/set-logic';
+import { initialSetState } from 'src/components/sets/set-logic';
 
 import { createItemStore } from './create-item-store';
 

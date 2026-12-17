@@ -118,7 +118,7 @@ const input = {
   // Fields never grow past a readable width, even in full-width layouts.
   MuiTextField: {
     styleOverrides: {
-      // Keep in step with FIELD_MAX_WIDTH in src/sections/item/item-form.jsx.
+      // Keep in step with FIELD_MAX_WIDTH in src/components/item/item-form.jsx.
       root: ({ theme, ownerState }) => {
         const status = fieldStatus(ownerState);
         return {

@@ -13,9 +13,10 @@ import { SPAN, PAGE_GRID_SPACING } from 'src/layouts/page-grid';
 
 import { Iconify } from 'src/components/iconify/iconify';
 
-import { GroupList } from '../group-list';
-import { GroupEditor } from '../group-editor';
+import { GroupList } from 'src/components/group/group-list';
+import { GroupEditor } from 'src/components/group/group-editor';
 
+// The open group's items fill the main column; the list of groups sits beside it on the right.
 // The open group is in the URL (?group=<id>) so other screens can link straight to it.
 export function GroupView() {
   const { groups, createGroup, deleteGroup, restoreGroup } = useGroups();
@@ -60,10 +61,6 @@ export function GroupView() {
       </Box>
 
       <Grid container spacing={PAGE_GRID_SPACING}>
-        <Grid size={SPAN.side}>
-          <GroupList groups={groups} selectedId={selected?.id} onSelect={open} onCreate={handleCreate} />
-        </Grid>
-
         <Grid size={SPAN.main}>
           {selected ? (
             <GroupEditor
@@ -91,6 +88,10 @@ export function GroupView() {
               </Button>
             </Card>
           )}
+        </Grid>
+
+        <Grid size={SPAN.side}>
+          <GroupList groups={groups} selectedId={selected?.id} onSelect={open} onCreate={handleCreate} />
         </Grid>
       </Grid>
 

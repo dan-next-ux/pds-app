@@ -5,7 +5,7 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 
 import { SPAN, PAGE_GRID_SPACING } from 'src/layouts/page-grid';
-import { FieldRow, SelectField } from 'src/sections/item/item-form';
+import { FieldRow, SelectField } from 'src/components/item/item-form';
 import { MODE_OPTIONS, PALETTE_OPTIONS, useModeSetting, usePaletteSetting } from 'src/theme/palette-setting';
 
 const PALETTE_HINTS = {

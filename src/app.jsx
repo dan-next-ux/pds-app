@@ -17,7 +17,7 @@ import { StyleAdminView } from 'src/sections/style-admin/view/style-admin-view';
 import { SetsView } from 'src/sections/sets/view/sets-view';
 import { SupplierView } from 'src/sections/supplier/view/supplier-view';
 import { SettingsView } from 'src/sections/settings/view/settings-view';
-import { ItemPlaceholderView } from 'src/sections/item/item-placeholder-view';
+import { ItemPlaceholderView } from 'src/sections/item/view/item-placeholder-view';
 import PlaceholderPage from 'src/pages/placeholder';
 
 // Built screens; any other nav entry falls back to a placeholder.

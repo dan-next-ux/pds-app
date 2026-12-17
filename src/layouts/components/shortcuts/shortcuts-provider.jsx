@@ -1,6 +1,9 @@
 import { useRef, useMemo, useState, useEffect, useContext, useCallback, createContext } from 'react';
 
 import Snackbar from '@mui/material/Snackbar';
+import { useNavigate } from 'react-router';
+
+import { itemPath } from 'src/layouts/nav-config';
 
 import { ShortcutsDialog } from './shortcuts-dialog';
 
@@ -30,15 +33,24 @@ export function ShortcutsProvider({ children }) {
 
   const closeShortcuts = useCallback(() => setOpen(false), []);
 
-  // Picking a shortcut (Enter or click) closes the palette and confirms what was run.
+  // Picking an entry (Enter or click) closes the palette. Products open the item,
+  // pages navigate, and shortcuts confirm what was run with a toast.
   // The label outlives `toastOpen` so the toast keeps its text while it animates out.
+  const navigate = useNavigate();
   const [ranLabel, setRanLabel] = useState('');
   const [toastOpen, setToastOpen] = useState(false);
-  const runShortcut = useCallback((item) => {
-    setOpen(false);
-    setRanLabel(item.label);
-    setToastOpen(true);
-  }, []);
+  const runEntry = useCallback(
+    (entry) => {
+      setOpen(false);
+      if (entry.kind === 'product') navigate(itemPath(entry.item.id));
+      else if (entry.kind === 'page') navigate(entry.item.path);
+      else {
+        setRanLabel(entry.label);
+        setToastOpen(true);
+      }
+    },
+    [navigate]
+  );
 
   // Alt + K toggles the dialog from anywhere. `code` is used because on macOS
   // Option + K types "˚" rather than "k".
@@ -67,7 +79,7 @@ export function ShortcutsProvider({ children }) {
           open={open}
           anchorRef={anchorRef}
           onClose={closeShortcuts}
-          onRun={runShortcut}
+          onRun={runEntry}
           onExited={() => setPresent(false)}
           platform={platform}
           onPlatformChange={setPlatform}

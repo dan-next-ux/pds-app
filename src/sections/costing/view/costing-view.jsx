@@ -13,12 +13,12 @@ import { useNavigate, useParams } from 'react-router';
 
 import { itemPath } from 'src/layouts/nav-config';
 import { Iconify } from 'src/components/iconify/iconify';
-import { CollapsibleCard, FieldRow, SelectField, fieldSx, toggleInSet } from 'src/sections/item/item-form';
+import { CollapsibleCard, FieldRow, SelectField, fieldSx, toggleInSet } from 'src/components/item/item-form';
 
-import { useCosting } from '../use-costing';
-import { CostingGrid } from '../costing-grid';
-import { PriceComparison } from '../price-comparison';
-import { LEVELS, fixed, number, updateSetting } from '../costing-logic';
+import { useCosting } from 'src/components/costing/use-costing';
+import { CostingGrid } from 'src/components/costing/costing-grid';
+import { PriceComparison } from 'src/components/costing/price-comparison';
+import { LEVELS, fixed, number, updateSetting } from 'src/components/costing/costing-logic';
 
 const LEVEL_OPTIONS = Object.entries(LEVELS).map(([value, label]) => ({ value, label }));
 

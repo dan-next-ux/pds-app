@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 
-import { summarise, resolveParts } from 'src/sections/fabric/fabric-logic';
+import { summarise, resolveParts } from 'src/components/fabric/fabric-logic';
 
 import { useItemSets } from './item-sets';
 import { createItemStore } from './create-item-store';
 
 // Fabric & Material state per item: { parts: [composition card], signature } (see
-// src/sections/fabric/fabric-logic.js). Cards line up with the Sets & Packs pieces; `signature` records
+// src/components/fabric/fabric-logic.js). Cards line up with the Sets & Packs pieces; `signature` records
 // the Sets & Packs rows they were last synced against.
 export const [ItemFabricProvider, useItemFabric] = createItemStore('Fabric & Material', () => ({ parts: [] }));
 

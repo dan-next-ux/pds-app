@@ -10,7 +10,7 @@ import { Iconify } from 'src/components/iconify/iconify';
 import { COUNTRIES, SUPPLIER_OPTIONS } from 'src/_mock/suppliers';
 import { newSupplier, useItemSuppliers } from 'src/store/item-suppliers';
 
-import { ACTION_SIZE, CollapsibleCard, FieldRow, SelectField, fieldSx, toggleInSet } from 'src/sections/item/item-form';
+import { ACTION_SIZE, CollapsibleCard, FieldRow, SelectField, fieldSx, toggleInSet } from 'src/components/item/item-form';
 
 const COUNTRY_FIELDS = [
   { key: 'countryOfOrigin', label: 'Country of Origin' },

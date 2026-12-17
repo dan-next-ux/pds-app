@@ -14,10 +14,10 @@ import { Link as RouterLink, useParams } from 'react-router';
 import { useItemSets } from 'src/store/item-sets';
 import { useItemFabric } from 'src/store/item-fabric';
 import { itemPath } from 'src/layouts/nav-config';
-import { setPartUniqueComps } from 'src/sections/sets/set-logic';
+import { setPartUniqueComps } from 'src/components/sets/set-logic';
 
-import * as F from '../fabric-logic';
-import { FabricPartCard } from '../fabric-part-card';
+import * as F from 'src/components/fabric/fabric-logic';
+import { FabricPartCard } from 'src/components/fabric/fabric-part-card';
 
 // "3x Tops", or "2x Tops - Composition 1" when a type has several compositions.
 function cardTitle(part, typeCount, typeIndex) {
